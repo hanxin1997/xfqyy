@@ -12,11 +12,12 @@ import android.util.Log
 import com.xfqiu.floatball.core.NotificationAction
 import com.xfqiu.floatball.core.notificationAction
 
-/** 系统保管通知和桌面入口。点击时无需先启动本应用的进程。 */
+/** Maintains the system HOME shortcut and the user-requested accessibility Back shortcut. */
 object HomeNotification {
-    // 沿用已发布版本的渠道和通知编号，保留用户偏好并避免重复入口。
+    // 沿用已发布版本的渠道和桌面通知编号，避免升级时丢失通知设置。
     private const val CHANNEL_ID = "ink_float_ball_resident_v2"
-    private const val ID = 1001
+    private const val HOME_ID = 1001
+    private const val BACK_ID = 1002
 
     enum class State { OFF, BLOCKED, POSTED, FAILED }
 
@@ -25,18 +26,24 @@ object HomeNotification {
         return try {
             val allowed = enabled && channelAllowed(context, manager) && manager.areNotificationsEnabled()
             // 升级时主动替换旧版本内容。普通返回设置页只补发缺失的通知。
-            val posted = allowed && !replace && manager.activeNotifications.any {
-                it.id == ID && it.tag == null
+            val activeIds = if (allowed && !replace) {
+                manager.activeNotifications.filter { it.tag == null }.map { it.id }.toSet()
+            } else {
+                emptySet()
             }
-            when (notificationAction(enabled, allowed, posted)) {
+            val homePosted = HOME_ID in activeIds
+            val backPosted = BACK_ID in activeIds
+            when (notificationAction(enabled, allowed, homePosted, backPosted)) {
                 NotificationAction.CANCEL -> {
-                    manager.cancel(ID)
+                    manager.cancel(HOME_ID)
+                    manager.cancel(BACK_ID)
                     State.OFF
                 }
                 NotificationAction.BLOCKED -> State.BLOCKED
                 NotificationAction.KEEP -> State.POSTED
                 NotificationAction.POST -> {
-                    post(context, manager)
+                    postHome(context, manager)
+                    postBack(context, manager)
                     State.POSTED
                 }
             }
@@ -68,7 +75,7 @@ object HomeNotification {
 
     // 调用前已检查系统通知开关与渠道。权限在两次调用间发生变化时由 sync 处理。
     @SuppressLint("MissingPermission")
-    private fun post(context: Context, manager: NotificationManager) {
+    private fun postHome(context: Context, manager: NotificationManager) {
         val home = Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_HOME)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -83,13 +90,38 @@ object HomeNotification {
         }
         val notification = builder
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(context.getString(R.string.notification_title))
-            .setContentText(context.getString(R.string.notification_text))
+            .setContentTitle(context.getString(R.string.home_notification_title))
+            .setContentText(context.getString(R.string.home_notification_text))
             .setContentIntent(shortcut)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setShowWhen(false)
             .build()
-        manager.notify(ID, notification)
+        manager.notify(HOME_ID, notification)
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun postBack(context: Context, manager: NotificationManager) {
+        val back = Intent(context, BackActionReceiver::class.java)
+            .setAction(BackActionReceiver.ACTION_BACK)
+        val action = PendingIntent.getBroadcast(
+            context, 101, back, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(context, CHANNEL_ID)
+        } else {
+            @Suppress("DEPRECATION")
+            Notification.Builder(context).setPriority(Notification.PRIORITY_LOW)
+        }
+        val notification = builder
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(context.getString(R.string.back_notification_title))
+            .setContentText(context.getString(R.string.back_notification_text))
+            .setContentIntent(action)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .build()
+        manager.notify(BACK_ID, notification)
     }
 }

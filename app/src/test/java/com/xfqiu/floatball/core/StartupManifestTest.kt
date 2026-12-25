@@ -15,19 +15,51 @@ class StartupManifestTest {
         .newDocumentBuilder().parse(manifest).documentElement
 
     @Test
-    fun onlyNotificationAndBootPermissions() {
+    fun declaresOnlyNotificationAndBootPermissions() {
         assertEquals(
             setOf("android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.POST_NOTIFICATIONS"),
             root.names("uses-permission")
         )
-        assertEquals(0, root.getElementsByTagName("service").length)
-        assertEquals(setOf(".MainActivity"), root.names("activity"))
+        assertEquals(setOf(".MainActivity", ".BackActionActivity"), root.names("activity"))
+        assertEquals(setOf(".BackAccessibilityService"), root.names("service"))
+    }
+
+    @Test
+    fun backServiceIsProtectedAndHasNoWindowContentAccess() {
+        val service = root.getElementsByTagName("service").item(0) as Element
+        assertEquals("true", service.getAttribute("android:exported"))
+        assertEquals(
+            "android.permission.BIND_ACCESSIBILITY_SERVICE",
+            service.getAttribute("android:permission")
+        )
+        assertEquals(
+            "@xml/back_accessibility_config",
+            (service.getElementsByTagName("meta-data").item(0) as Element)
+                .getAttribute("android:resource")
+        )
+
+        val config = listOf(
+            File("src/main/res/xml/back_accessibility_config.xml"),
+            File("app/src/main/res/xml/back_accessibility_config.xml")
+        ).first { it.isFile }
+        val configRoot = DocumentBuilderFactory.newInstance()
+            .newDocumentBuilder().parse(config).documentElement
+        assertEquals("false", configRoot.getAttribute("android:canRetrieveWindowContent"))
+        assertEquals(
+            "typeWindowStateChanged",
+            configRoot.getAttribute("android:accessibilityEventTypes")
+        )
     }
 
     @Test
     fun systemBroadcastsRestoreNotification() {
-        assertEquals(setOf(".receiver.StartupReceiver"), root.names("receiver"))
-        val receiver = root.getElementsByTagName("receiver").item(0) as Element
+        assertEquals(
+            setOf(".receiver.StartupReceiver", ".BackActionReceiver"),
+            root.names("receiver")
+        )
+        val receiver = (0 until root.getElementsByTagName("receiver").length)
+            .map { root.getElementsByTagName("receiver").item(it) as Element }
+            .first { it.getAttribute("android:name") == ".receiver.StartupReceiver" }
         assertEquals("false", receiver.getAttribute("android:exported"))
         assertEquals(
             setOf("android.intent.action.BOOT_COMPLETED", "android.intent.action.MY_PACKAGE_REPLACED"),
