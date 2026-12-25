@@ -12,7 +12,9 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # 镜像已配置 ANDROID_HOME，预装 Android 34 和 Build Tools 34.0.0。
+    # 直接由 Gradle 使用，避免每次构建都重新安装 SDK 工具。
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
@@ -23,9 +25,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
 
       # 仓库未提交 gradle-wrapper.jar（二进制无法文本维护），
       # 由 setup-gradle 提供指定版本的 gradle 命令。
