@@ -1,110 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <string name="app_name">墨水屏悬浮球</string>
-    <string name="service_label">墨水屏悬浮球</string>
-    <string name="service_description">在任意应用上显示悬浮球，用于返回、前进、返回桌面、翻页与启动常用应用。只注入手势并读取前台应用包名，不读取屏幕内容。</string>
-
-    <string name="menu_back">返回</string>
-    <string name="menu_forward">前进</string>
-    <string name="menu_prev">上页</string>
-    <string name="menu_next">下页</string>
-    <string name="menu_home">桌面</string>
-    <string name="menu_settings">设置</string>
-
-    <string name="forward_unavailable">还没有可回去的应用</string>
-    <string name="launch_failed">无法启动 %1$s</string>
-    <string name="overlay_failed">悬浮窗创建失败，请确认无障碍服务已开启</string>
-    <string name="overlay_permission_required">普通悬浮窗模式需要先授予悬浮窗权限</string>
-    <string name="overlay_strict_rejected">系统拒绝了普通悬浮窗，且已按设置禁止回退，悬浮球不显示</string>
-    <string name="float_ball_description">墨水屏悬浮菜单</string>
-
-    <string name="notification_channel">悬浮球常驻</string>
-    <string name="notification_title">墨水屏悬浮球运行中</string>
-    <string name="notification_text">点击此通知返回桌面</string>
-
-    <string name="main_intro">本应用只为墨水屏电纸书设计。请完成无障碍、悬浮窗和后台运行授权；悬浮球会避开侧边系统触控区，并以低频刷新减少残影。</string>
-    <string name="status_accessibility">无障碍服务：%1$s</string>
-    <string name="status_service_connected">无障碍服务实际连接：%1$s</string>
-    <string name="status_overlay">悬浮窗权限：%1$s</string>
-    <string name="status_overlay_kind">悬浮窗实际类型：%1$s</string>
-    <string name="overlay_kind_application">普通悬浮窗</string>
-    <string name="overlay_kind_accessibility">无障碍覆盖层（若点不动请去设置页改用普通悬浮窗）</string>
-    <string name="overlay_kind_none">未挂载</string>
-    <string name="status_battery_unrestricted">系统电池优化豁免：%1$s</string>
-    <string name="status_keep_alive_running">保活服务实际运行：%1$s</string>
-    <string name="status_notification">常驻通知权限及渠道：%1$s</string>
-    <string name="state_on">已开启</string>
-    <string name="state_off">未开启</string>
-    <string name="accessibility_hint">必需。在系统列表中找到「墨水屏悬浮球」并开启。</string>
-    <string name="overlay_hint">建议开启。用于从悬浮球启动其他应用，也是无障碍覆盖层不可用时的兜底显示方式。</string>
-    <string name="open_accessibility">打开无障碍设置</string>
-    <string name="open_overlay">打开悬浮窗权限</string>
-    <string name="open_settings">悬浮球设置</string>
-    <string name="usage_hint">用法：单击悬浮球展开竖直菜单；按住拖动可换位置，松手吸附到安全边缘。低刷新模式拖动时约每 120 毫秒更新一次，属于正常的墨水屏防残影行为。</string>
-    <string name="system_page_missing">系统未提供该设置页，请手动到系统设置中开启</string>
-
-    <string name="background_section">后台运行授权（电纸书必做）</string>
-    <string name="background_hint">先完成 Android 原生电池优化豁免，再尝试设备隐藏的自启动组件。设备接近原生系统也能使用；私有组件不会按品牌预先过滤。</string>
-    <string name="background_guide_title">需要后台运行授权</string>
-    <string name="background_guide_message">“一键开始”会先调出 Android 原生电池优化豁免；返回后再直接尝试系统中被隐藏的厂商自启动组件。两项都完成后，加速清理和重启后的恢复概率最高。</string>
-    <string name="start_background_setup">一键开始后台授权</string>
-    <string name="open_autostart">尝试隐藏的自启动管理</string>
-    <string name="open_battery_policy">打开厂商省电策略</string>
-    <string name="open_app_details">打开原生应用详情</string>
-    <string name="open_notifications">打开通知设置</string>
-    <string name="guide_later">稍后</string>
-
-    <string name="settings_title">悬浮球设置</string>
-    <string name="section_page_turn">翻页方式</string>
-    <string name="switch_page_turn">在菜单中显示上页/下页</string>
-    <string name="mode_tap">点击屏幕左右区域</string>
-    <string name="mode_swipe_horizontal">左右滑动</string>
-    <string name="mode_swipe_vertical">上下滑动</string>
-
-    <string name="section_gesture">手势参数</string>
-    <string name="gesture_hint">坐标为屏幕百分比。翻页无效多半是阅读软件的触摸区域与这里不一致，调整后重试。</string>
-    <string name="slider_prev_x">上一页点击横向位置</string>
-    <string name="slider_next_x">下一页点击横向位置</string>
-    <string name="slider_tap_y">点击纵向位置</string>
-    <string name="slider_swipe_distance">滑动距离</string>
-    <string name="slider_swipe_duration">滑动耗时</string>
-
-    <string name="section_appearance">外观与行为</string>
-    <string name="appearance_hint">全部参数以墨水屏为默认。若球落入侧边翻页/返回禁止区，请先点“移到屏幕中央”，再调大侧边安全距离；隐藏悬浮球后仍可从桌面图标重新打开。</string>
-    <string name="overlay_mode_title">悬浮窗兼容模式</string>
-    <string name="overlay_mode_hint">若球能显示但完全点不动，请选“普通悬浮窗”；该模式需要上方引导页里的悬浮窗权限。</string>
-    <string name="overlay_mode_auto">自动（优先普通悬浮窗）</string>
-    <string name="overlay_mode_accessibility">仅无障碍覆盖层</string>
-    <string name="overlay_mode_application">普通悬浮窗（电纸书兼容）</string>
-    <string name="overlay_mode_permission_denied">未授予普通悬浮窗权限，已保留原来的可用模式</string>
-    <string name="switch_strict_application">禁止回退到无障碍覆盖层</string>
-    <string name="overlay_strict_hint">仅在已选“普通悬浮窗”且已授权时生效。打开后普通悬浮窗建不起来就让球不出现——球消失说明是系统拒绝这类窗口，不是手势问题。球没了可从桌面图标回到这里关掉。</string>
-    <string name="slider_ball_size">悬浮球直径</string>
-    <string name="slider_menu_size">菜单按钮尺寸</string>
-    <string name="slider_edge_margin">离屏幕边缘安全距离</string>
-    <string name="slider_auto_collapse">菜单自动收起</string>
-    <string name="center_float_ball">将悬浮球移到屏幕中央</string>
-    <string name="center_float_ball_done">悬浮球位置已重置到屏幕中央</string>
-    <string name="center_float_ball_failed">无法读取屏幕尺寸，悬浮球位置未改变</string>
-    <string name="switch_hide_ball">隐藏悬浮球（只保留通知回桌面）</string>
-    <string name="switch_low_refresh">墨水屏低刷新拖动（低频反馈，减少残影）</string>
-    <string name="switch_keep_alive">常驻通知（保活，点击通知返回桌面）</string>
-    <string name="keep_alive_start_failed">系统拒绝启动常驻服务，请检查后台运行授权</string>
-
-    <string name="section_shortcut">常用应用</string>
-    <string name="shortcut_hint">按添加顺序显示在菜单中。达到上限后添加按钮会置灰。</string>
-    <string name="add_shortcut">添加应用</string>
-    <string name="shortcut_remove">移除</string>
-    <string name="shortcut_duplicated">该应用已在列表中</string>
-
-    <string name="app_picker_title">选择应用</string>
-    <string name="app_list_loading">正在读取应用列表…</string>
-    <string name="app_list_empty">没有可启动的应用</string>
-
-    <string name="unit_percent">%1$d%%</string>
-    <string name="unit_ms">%1$d 毫秒</string>
-    <string name="unit_dp">%1$d dp</string>
-    <string name="unit_second">%1$d 秒</string>
-
+    <string name="app_name">通知栏回桌面</string>
+    <string name="main_title">通知栏回桌面</string>
+    <string name="main_description">从屏幕顶部下拉，点「返回桌面」即可回到桌面。通知消失时，重新打开本应用即可尝试恢复。</string>
+    <string name="notification_switch">保留常驻通知</string>
+    <string name="notification_channel">返回桌面</string>
+    <string name="notification_title">返回桌面</string>
+    <string name="notification_text">点此打开系统桌面</string>
+    <string name="notification_state_posted">已发送通知。重启设备后会尝试恢复。</string>
+    <string name="notification_state_hidden">系统已屏蔽通知。请在系统设置中允许本应用和「返回桌面」类别发送通知。</string>
+    <string name="notification_state_disabled">通知已关闭，重启设备后也会保持关闭。</string>
+    <string name="open_notifications">打开系统通知设置</string>
+    <string name="notification_failed">更新通知失败，请检查系统设置后重试。</string>
+    <string name="settings_missing">无法打开设置页，请在系统设置中找到本应用。</string>
 </resources>

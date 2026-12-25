@@ -2,43 +2,43 @@ package com.xfqiu.floatball.core
 
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.w3c.dom.Element
 
 class StartupManifestTest {
+    private val manifest = listOf(
+        File("src/main/AndroidManifest.xml"),
+        File("app/src/main/AndroidManifest.xml")
+    ).first { it.isFile }
+    private val root = DocumentBuilderFactory.newInstance()
+        .newDocumentBuilder().parse(manifest).documentElement
 
     @Test
-    fun manifestDeclaresBootAndUpgradeRecovery() {
-        val manifest = listOf(
-            File("src/main/AndroidManifest.xml"),
-            File("app/src/main/AndroidManifest.xml")
-        ).first { it.isFile }
-        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(manifest)
+    fun onlyNotificationAndBootPermissions() {
+        assertEquals(
+            setOf("android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.POST_NOTIFICATIONS"),
+            root.names("uses-permission")
+        )
+        assertEquals(0, root.getElementsByTagName("service").length)
+        assertEquals(setOf(".MainActivity"), root.names("activity"))
+    }
 
-        val permissions = document.getElementsByTagName("uses-permission").asAttributeSet("android:name")
-        assertTrue("缺少 RECEIVE_BOOT_COMPLETED", permissions.contains("android.permission.RECEIVE_BOOT_COMPLETED"))
+    @Test
+    fun systemBroadcastsRestoreNotification() {
+        assertEquals(setOf(".receiver.StartupReceiver"), root.names("receiver"))
+        val receiver = root.getElementsByTagName("receiver").item(0) as Element
+        assertEquals("false", receiver.getAttribute("android:exported"))
+        assertEquals(
+            setOf("android.intent.action.BOOT_COMPLETED", "android.intent.action.MY_PACKAGE_REPLACED"),
+            receiver.names("action")
+        )
+    }
 
-        val receivers = document.getElementsByTagName("receiver")
-        val receiver = (0 until receivers.length)
-            .map { receivers.item(it) }
-            .first { it.attributes.getNamedItem("android:name")?.nodeValue == ".receiver.StartupReceiver" }
-        val actions = receiver.childNodes
-            .let { children ->
-                (0 until children.length)
-                    .map { children.item(it) }
-                    .flatMap { node ->
-                        val descendants = node.childNodes
-                        (0 until descendants.length).map { descendants.item(it) }
-                    }
-                    .filter { it.nodeName == "action" }
-                    .mapNotNull { it.attributes?.getNamedItem("android:name")?.nodeValue }
-                    .toSet()
-            }
-
-        assertTrue(actions.contains("android.intent.action.BOOT_COMPLETED"))
-        assertTrue(actions.contains("android.intent.action.MY_PACKAGE_REPLACED"))
+    private fun Element.names(tag: String): Set<String> {
+        val nodes = getElementsByTagName(tag)
+        return (0 until nodes.length).map {
+            (nodes.item(it) as Element).getAttribute("android:name")
+        }.toSet()
     }
 }
-
-private fun org.w3c.dom.NodeList.asAttributeSet(attribute: String): Set<String> =
-    (0 until length).mapNotNull { item(it).attributes?.getNamedItem(attribute)?.nodeValue }.toSet()
